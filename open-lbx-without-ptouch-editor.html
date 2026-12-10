@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How to open a Brother .lbx file without P-touch Editor</title>
+<meta name="description" content="Learn how to view Brother .lbx labels without P-touch Editor, export an approximate PNG or SVG, extract text as CSV, and check the limits before printing.">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#16181d;--muted:#5b6270;--line:#e3e6ec;--accent:#0b6bcb;--code:#f1f3f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--ink:#e8eaef;--muted:#a3aab8;--line:#2a2f3a;--accent:#7cbcff;--code:#11141a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 24px}
+h2{font-size:19px;margin:28px 0 8px}
+a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:0 5px;font:14px ui-monospace,Menlo,Consolas,monospace}
+.cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:8px}
+@media (prefers-color-scheme:dark){.cta{color:#0b1220}}
+.foot{color:var(--muted);font-size:14px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>How to open a Brother .lbx file without P-touch Editor</h1>
+
+<p class="sub">Brother P-touch Editor 5.x uses the .lbx extension to save label layouts. If P-touch Editor is not available on your computer, these are some options for viewing a label, exporting an image or extracting its stored text.</p>
+
+<div class="card">
+<strong>View a label in your browser:</strong> the free <a href="./">LBX Viewer</a> opens supported Brother .lbx files, shows an approximate preview, and exports PNG or SVG images or extracted text as CSV. Files are processed locally in your browser without being uploaded.
+
+<p>Barcodes and other unsupported objects may be missing from the exported image. Check the preview and warnings before using the result.</p>
+
+<a class="cta" href="./">Open the LBX Viewer</a>
+</div>
+
+<h2>1. Install P-touch Editor if you can</h2>
+
+<p>P-touch Editor is Brother's official software for opening, editing and printing its label layouts. Use a compatible version when accurate reproduction of the original design is important.</p>
+
+<p>For Windows, check the Downloads section of <a href="https://support.brother.com/">Brother's support website</a> for your printer model. For macOS, P-touch Editor is available through the <a href="https://apps.apple.com/us/app/brother-p-touch-editor/id1453365242">Mac App Store</a> for supported systems and printers. Brother may also provide downloads for older supported configurations.</p>
+
+<p>Check compatibility with your operating system, printer model and P-touch Editor version before installing.</p>
+
+<h2>2. Check that it really is a P-touch file</h2>
+
+<p>The .lbx extension is also used by Microsoft Visual FoxPro for an unrelated label file format. LBX Viewer supports Brother's ZIP-based label format, not Visual FoxPro label files.</p>
+
+<p>A Brother .lbx file is typically a ZIP archive containing <code>label.xml</code> and, in many cases, <code>prop.xml</code> and embedded images.</p>
+
+<p>Older P-touch Editor versions, including 3.2 and 4.x, used the .lbl extension. These older .lbl files are not supported by LBX Viewer.</p>
+
+<h2>3. Look inside the file</h2>
+
+<p>For a ZIP-based Brother .lbx file, make a copy, change the copy's extension to .zip, and open it using an archive utility. Keep the original .lbx file unchanged. Renaming the extension does not convert the underlying file format.</p>
+
+<p>The <code>label.xml</code> file contains layout information and stored text data. Embedded images may be available as separate archive entries.</p>
+
+<p>An archive utility does not render the label visually, but inspecting its contents may help recover stored text or embedded images.</p>
+
+<h2>4. Preview and export with a browser tool</h2>
+
+<p>The <a href="./">LBX Viewer</a> reconstructs supported label objects to provide an approximate visual preview. It is free and open source under the MIT license.</p>
+
+<p>It can:</p>
+
+<ul>
+<li>Show an approximate preview of supported label layouts.</li>
+<li>Export a PNG using a rendering resolution of 180, 300, 360 or 600 dpi, or export an SVG.</li>
+<li>Extract text from supported text objects as CSV.</li>
+</ul>
+
+<p>The viewer uses fonts available on your computer. If a required font is unavailable, the browser uses a fallback font. Text size, positioning and spacing may differ from the original.</p>
+
+<p>Supported embedded images and basic drawing objects are reconstructed. Decorative frames from P-touch Editor's built-in frame library are drawn as simple outlines.</p>
+
+<p>Barcodes, including QR codes, and other unsupported objects are not rendered. Recognized unsupported objects are listed by the viewer and omitted from exported images. CSV export does not extract text from embedded images or barcode payloads.</p>
+
+<p>Large or complex labels may exceed browser processing or export limits. If a PNG is too large, try a lower rendering resolution.</p>
+
+<p>Review the warnings and compare the preview with the expected label design before exporting or printing.</p>
+
+<h2>5. Printing without P-touch Editor</h2>
+
+<p>If your printer, operating system and printing application support image printing, you may be able to print the exported PNG without P-touch Editor. Use a compatible image-printing application and printer driver where required.</p>
+
+<p>The selected PNG rendering resolution controls the exported pixel dimensions. The PNG's stored resolution metadata may differ, so do not rely on it to determine the physical print size.</p>
+
+<p>Set the intended physical label dimensions, orientation, media size and margins in the printing application. Avoid automatic scaling if exact dimensions are required.</p>
+
+<p>Print a test label and measure its dimensions before printing multiple copies.</p>
+
+<div class="card">
+<strong>Important printing limitations</strong>
+
+<p>The exported image is an approximate reconstruction, not a complete replacement for the original P-touch Editor label. Barcodes, QR codes and other unsupported objects may be missing.</p>
+
+<p>Do not use an exported image as a replacement for a barcode or QR-code label unless all required content is present and independently verified.</p>
+
+<p>LBX Viewer does not directly control the printer or guarantee accurate physical output. Keep your original .lbx file and verify the exported image before use.</p>
+</div>
+
+<p class="foot">Independent guide and viewer; not affiliated with Brother Industries, Ltd. P-touch is a trademark of Brother Industries, Ltd.</p>
+</div>
+</body>
+</html>
