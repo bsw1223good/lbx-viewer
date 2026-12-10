@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<title>Open Brother P-touch .lbx label files without P-touch Editor (PNG, SVG, text)</title>
+<meta name="description" content="Free in-browser viewer for Brother P-touch Editor .lbx label files: preview the label and save it as PNG or SVG, or copy all text as CSV, without installing P-touch Editor. Works on Mac, Windows, Linux and Chromebook. The file is not uploaded.">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#16181d;--muted:#5b6270;--line:#e3e6ec;--accent:#0b6bcb;--on-accent:#fff;--code:#f1f3f6;
+--danger:#b42318;--dangerbg:#fdecea;--warn:#8a4b00;--warnbg:#fff4e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--ink:#e8eaef;--muted:#a3aab8;--line:#2a2f3a;--accent:#7cbcff;--on-accent:#0b1220;--code:#11141a;
+--danger:#ff9b93;--dangerbg:#3a1714;--warn:#ffc46b;--warnbg:#2b2213}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:18px;margin:24px 0 10px}
+h3{font-size:16px;margin:18px 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;overflow-wrap:anywhere}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center}
+.drop.over{border-color:var(--accent)}
+label{font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+button{background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:15px}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font-size:15px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.pv{background:#e9ecf1;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+.pv img{display:block;background:#fff;height:auto;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sum{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted)}
+.sum b{color:var(--ink);font-size:20px;display:block}
+.ln{color:var(--muted);font-size:13px;margin:4px 0}
+.note{padding:8px 10px;border-radius:8px;margin:6px 0}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.error{padding:12px;border-radius:8px;background:var(--dangerbg);color:var(--danger);font-weight:600;margin-bottom:10px}
+.empty{padding:12px;border-radius:8px;background:var(--code);color:var(--muted)}
+footer{margin-top:32px;color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+input[type=file]{font-size:15px;max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Open a P-touch .lbx label without P-touch Editor</h1>
+  <p class="sub">Have Brother P-touch Editor <code>.lbx</code> label files but no working P-touch Editor — a new Mac, Linux, a Chromebook, or a label printer the current version no longer supports? Open the file here to preview an approximate reconstruction of the label, download it as PNG or SVG, or extract its text as CSV. The file is processed locally in your browser and is not uploaded.</p>
+
+  <div class="card">
+    <div class="drop" id="drop">
+      <label for="file">Choose a .lbx file</label>
+      <div class="row" style="justify-content:center"><input id="file" type="file" accept=".lbx,application/zip"></div>
+      <div class="ln">or drop it here</div>
+    </div>
+    <div class="row"><label for="dpi" style="margin:0">PNG resolution</label>
+      <select id="dpi"><option value="180">180 dpi (PT-series tape printers)</option><option value="300" selected>300 dpi</option><option value="360">360 dpi</option><option value="600">600 dpi</option></select></div>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+
+  <h2>What it draws</h2>
+  <p>Text (with the fonts on your computer), embedded pictures (BMP, PNG, JPEG and TIFF), lines, rectangles, ellipses and table grid lines, at the positions stored in the file. Decorative frames from P-touch Editor's built-in frame library are drawn as a plain outline; barcodes and other special objects are not drawn, and the page lists anything it could not draw. Files from P-touch Editor 4 or older (<code>.lbl</code>) cannot be read.</p>
+  <p>Label files from collections that you download, such as part-label sets, remain the work of their authors; this page only shows them on your computer.</p>
+
+  <footer>
+    <p>Not affiliated with Brother Industries. P-touch is a trademark of Brother Industries, Ltd. Free and open source (MIT) — <a href="https://github.com/bsw1223good/lbx-viewer" rel="noopener">source and issues</a>.</p>
+  </footer>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
