@@ -307,12 +307,12 @@ ok(core.parseXml(svg).children[0].name === "svg", "svg is well-formed XML");
 
 // ---------- 4. errors ----------
 await rejects(core.readLbx(new Uint8Array(10)), /too short/, "short file");
-await rejects(core.readLbx(new Uint8Array(100)), /not a \.lbx/, "no zip");
+await rejects(core.readLbx(new Uint8Array(100)), /ZIP directory not found/, "no zip");
 {
   const ole = new Uint8Array(200);
   ole[0] = 0xd0;
   ole[1] = 0xcf;
-  await rejects(core.readLbx(ole), /old-format/, "OLE .lbl");
+  await rejects(core.readLbx(ole), /older label format/, "OLE .lbl");
 }
 await rejects(core.readLbx(zip({ "a.txt": "x" })), /does not contain label\.xml/, "no label.xml");
 await rejects(core.readLbx(zip({ "label.xml": "<x/>" })), /no pt:document/, "not a label");
@@ -749,6 +749,35 @@ if (process.env.SAMPLES) {
   }
   ok(files.length > 0, "samples found");
   console.log(`samples: ${files.length} files, ${objs} objects`);
+}
+
+ok(
+  core.csvCell("\uff1dSUM(A1)") === "'\uff1dSUM(A1)" &&
+    core.csvCell("  =1") === "'  =1" &&
+    core.csvCell("\tx") === "'\tx" &&
+    core.csvCell("  plain") === "  plain" &&
+    core.csvCell("1×2 Tile") === "1×2 Tile",
+  "csv formula guard: full-width, leading space, control characters",
+);
+// a very long polyline and very long wrapped text must not overflow the call stack
+{
+  const pts = Array.from({ length: 300000 }, (_, i) => `${(i * 0.001).toFixed(3)},${(i % 50) * 0.5}`).join(" ");
+  const longPoly = zip({
+    "label.xml": doc(
+      `<draw:poly>${os(5, 2, 300, 25)}<draw:polyStyle shape="LINE"><draw:polyOrgPos x="5pt" y="2pt"/><draw:polyLinePoints points="${pts}"/></draw:polyStyle></draw:poly>`,
+    ),
+  });
+  const r = await core.readLbx(longPoly);
+  const parts = core.splitSheet(r.sheets[0], { minGap: 5.67, measure: core.approxMeasure });
+  ok(parts.length === 1, "long polyline: split works");
+  ok(core.sheetToSvg(r.sheets[0], core.approxMeasure, () => null).includes("<polyline"), "long polyline drawn");
+  const longText = zip({
+    "label.xml": doc(
+      `<text:text>${os(5, 2, 20, 25)}${font(10)}<text:textControl control="FIXEDFRAME" shrink="false" autoLF="true"/><text:textAlign horizontalAlignment="LEFT" verticalAlignment="TOP"/><text:textStyle vertical="false" charSpace="0" lineSpace="0"/><pt:data>${"X ".repeat(200000)}</pt:data></text:text>`,
+    ),
+  });
+  const r2 = await core.readLbx(longText);
+  ok(core.textOverflows(r2.sheets[0], core.approxMeasure) === true, "very long wrapped text measured");
 }
 
 console.log(`ALL OK (${n} checks)`);

@@ -1,7 +1,7 @@
 // Browser-only helpers shared by the viewer page and the batch tool: text measuring, decoding
 // embedded pictures to PNG data URLs, and drawing an SVG into a PNG. All with size limits.
 import { cssFontFamily, LbxError } from "./core.js";
-import { decodeTiff } from "./tiff.js";
+import { decodeTiff, TiffError } from "./tiff.js";
 
 export const RENDER_LIMITS = {
   maxImagePixels: 40_000_000, // one embedded picture
@@ -96,7 +96,8 @@ export async function decodeImages(images, isCurrent = () => true) {
         byImg.set(img, await imageToPngDataUrl(img, budget));
       } catch (e) {
         byImg.set(img, null);
-        bad.push(`${name} (${e instanceof LbxError ? e.message : "unreadable"})`);
+        // LbxError and TiffError messages are written for people; anything else is unexpected
+        bad.push(`${name} (${e instanceof LbxError || e instanceof TiffError ? e.message : "unreadable"})`);
         continue;
       }
     }

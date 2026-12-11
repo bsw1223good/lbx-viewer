@@ -62,7 +62,7 @@ function crc32(u8) {
 
 // Returns { names, read(name) } for the entries of a ZIP archive (with integrity checks).
 export function listZip(bytes) {
-  if (bytes.length < 22) throw new LbxError("This is not a .lbx file (too short to be a ZIP archive).");
+  if (bytes.length < 22) throw new LbxError("Invalid or damaged .lbx file: the file is too short to be a label file.");
   let eocd = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 65535); i--) {
     if (u32(bytes, i) === 0x06054b50) {
@@ -73,9 +73,9 @@ export function listZip(bytes) {
   if (eocd < 0) {
     if (bytes[0] === 0xd0 && bytes[1] === 0xcf)
       throw new LbxError(
-        "This looks like an old-format label file (OLE container, e.g. .lbl from P-touch Editor 4 or older). Only .lbx files from P-touch Editor 5 or later can be read.",
+        "This appears to be an older label format (such as .lbl from P-touch Editor 4 or older). Only ZIP-based .lbx label files can be read.",
       );
-    throw new LbxError("This is not a .lbx file (no ZIP directory found).");
+    throw new LbxError("Invalid or damaged .lbx file: ZIP directory not found.");
   }
   const count = u16(bytes, eocd + 10);
   const cdOff = u32(bytes, eocd + 16);
@@ -603,7 +603,7 @@ export function layoutText(t, measure) {
       wrapped.push(cur);
     }
     lines.length = 0;
-    lines.push(...wrapped);
+    for (const w of wrapped) lines.push(w); // no spread: very long text has many lines
   }
   const lineGap = 1 + (t.lineSpace || 0) / 100;
   const doLayout = (scale) => {
@@ -840,7 +840,8 @@ export function textRows(sheets) {
 
 export function csvCell(v) {
   let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  // spreadsheet formula injection: also full-width signs, control characters and leading spaces
+  if (/^[\s\u00a0\u3000]*[=+\-@\uff1d\uff0b\uff0d\uff20]|^[\t\r\n]/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
@@ -952,10 +953,19 @@ export function drawnExtent(o, measure) {
     y1 = Math.max(y1, L.top + L.height);
   } else if (o.type === "poly" && o.points.length) {
     const hw = (o.pen?.width || 1) / 2;
-    x0 = Math.min(...o.points.map((p) => p[0])) - hw;
-    x1 = Math.max(...o.points.map((p) => p[0])) + hw;
-    y0 = Math.min(...o.points.map((p) => p[1])) - hw;
-    y1 = Math.max(...o.points.map((p) => p[1])) + hw;
+    // a loop, not Math.min(...points): a spread of a very long polyline overflows the call stack
+    x0 = y0 = Infinity;
+    x1 = y1 = -Infinity;
+    for (const [px, py] of o.points) {
+      if (px < x0) x0 = px;
+      if (px > x1) x1 = px;
+      if (py < y0) y0 = py;
+      if (py > y1) y1 = py;
+    }
+    x0 -= hw;
+    x1 += hw;
+    y0 -= hw;
+    y1 += hw;
   }
   // stroke width reaches half outside the outline
   const sw =
