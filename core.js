@@ -433,11 +433,11 @@ function readObjects(parent, out, issues, depth = 0) {
       });
     } else if (nm === "pt:group" || nm === "pt:objects" || nm === "pt:group:objects") {
       readObjects(node, out, issues, depth + 1);
+    } else if (nm !== "pt:objectStyle" && child(node, "pt:objectStyle")) {
+      // Unknown object type (any namespace): keep its box so it can be reported as not drawn.
+      out.push({ type: "unknown", tag: nm, ...boxOf(node) });
     } else if (/^(text|image|draw|barcode|table|database|pt):/.test(nm) && nm !== "pt:objectStyle") {
-      // Unknown object type: keep its box so the page can list it.
-      const s = child(node, "pt:objectStyle");
-      if (s) out.push({ type: "unknown", tag: nm, ...boxOf(node) });
-      else readObjects(node, out, issues, depth + 1);
+      readObjects(node, out, issues, depth + 1);
     }
   }
 }
@@ -712,7 +712,7 @@ export function sheetNotes(sheet, images) {
     notes.push("Vertical text is drawn horizontally.");
   if (sheet.objects.some((o) => o.type === "text" && o.mismatch))
     notes.push(
-      "Some text formatting could not be matched to the characters; the default font of that text was used.",
+      "Some text formatting could not be matched to the characters; fallback formatting was used.",
     );
   const trans = sheet.objects.filter((o) => o.type === "image" && o.transparent).length;
   if (trans) notes.push(`The transparent-colour setting of ${trans} image(s) is not applied.`);

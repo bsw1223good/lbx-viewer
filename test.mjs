@@ -759,6 +759,15 @@ ok(
     core.csvCell("1×2 Tile") === "1×2 Tile",
   "csv formula guard: full-width, leading space, control characters",
 );
+// an unknown object in any namespace is reported, not silently dropped
+{
+  const r = await core.readLbx(
+    zip({ "label.xml": doc(`<cable:cable>${os(5, 2, 20, 20)}</cable:cable>` + text(40, 2, 20, 20, "A", [])) }),
+  );
+  const u = r.sheets[0].objects.filter((o) => o.type === "unknown");
+  ok(u.length === 1 && u[0].tag === "cable:cable", "unknown object with other prefix kept");
+  ok(/unsupported type are not drawn/.test(core.sheetNotes(r.sheets[0], r.images).join(" ")), "unknown object reported");
+}
 // a very long polyline and very long wrapped text must not overflow the call stack
 {
   const pts = Array.from({ length: 300000 }, (_, i) => `${(i * 0.001).toFixed(3)},${(i % 50) * 0.5}`).join(" ");
