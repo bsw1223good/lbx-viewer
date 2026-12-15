@@ -16,6 +16,14 @@ The file is read in your browser and is not uploaded.
 
 Files from P-touch Editor 4 or older (`.lbl`, OLE format) are not supported.
 
+## Many files at once
+
+This free viewer opens one file at a time.
+
+For a folder of labels, [LBX Batch Export](https://bswizzle0.gumroad.com/l/fyqpen?utm_source=github&utm_medium=readme&utm_campaign=lbx_viewer) is a separate paid offline HTML tool by the same author. It converts multiple .lbx files to PNG images in one batch and returns a ZIP containing the images, a report.csv and an all-text.csv with the extracted label text.
+
+The viewer itself remains free and open source.
+
 ## Development
 
 No build step and no dependencies. `core.js` (ZIP, XML, label model, layout, SVG) and `tiff.js` run in the browser and in Node.
